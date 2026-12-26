@@ -49,3 +49,7 @@ The standalone executable (statically linked MSVC runtime, embedded pink microph
 ## Releases
 
 Pushing a tag matching `v*` (for example, `v0.1.0`) triggers `.github/workflows/release.yml` on GitHub Actions (`windows-latest`) to build `FemRecorder.exe`, run unit tests, compile the bilingual (EN + PT-BR) Inno Setup installer, package a portable ZIP, compute `SHA256SUMS.txt`, and publish a GitHub Release automatically.
+
+## License
+
+FemRecorder is licensed under the [MIT License](LICENSE).

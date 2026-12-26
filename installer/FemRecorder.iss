@@ -23,6 +23,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 OutputDir=..\dist
 OutputBaseFilename=FemRecorder-{#MyAppVersion}-Setup-x64
+LicenseFile=..\LICENSE
 SetupIconFile=..\resources\femrecorder.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
