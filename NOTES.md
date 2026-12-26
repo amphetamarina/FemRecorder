@@ -11,6 +11,8 @@ This file records project decisions, mistakes, and observations in date order. A
 - **2026-12-26T12:05:00-03:00**: diagnosed a subtle Windows `pt-BR` Ninja incremental build bug: without `chcp 65001`, CMake captured `msvc_deps_prefix` in OEM CP850 while `/utf-8` made `cl.exe` emit UTF-8 `Observação: incluindo arquivo:`, causing Ninja to skip recompiling `.cpp` files when a header changed. Added `build.ps1` with `chcp 65001` and verified clean incremental tracking, full build, unit tests, and live UI render.
 - **2026-12-26T12:12:00-03:00**: generated a Fluent pink microphone icon, cropped and alpha-masked it to transparent rounded corners (`resources/femrecorder.png`, 7-size `resources/femrecorder.ico`), and embedded it with version metadata and a Windows 11 Common Controls v6 / PerMonitorV2 DPI manifest via `resources/femrecorder.rc`. Switched Release builds to static MSVC runtime (`/MT`) so `FemRecorder.exe` runs standalone without external runtime DLLs. Completed 100% EN + PT-BR localization across UI cards, menus, dialogs, and Settings. Added bilingual Inno Setup 6 installer (`installer/FemRecorder.iss`), portable ZIP packaging in `build.ps1`, and GitHub Actions CI + Release workflows (`.github/workflows/ci.yml`, `.github/workflows/release.yml`).
 - **2026-12-26T12:20:00-03:00**: added standard MIT `LICENSE` (Copyright 2026 Marina Rosa), wired `LicenseFile=..\LICENSE` into `installer/FemRecorder.iss`, and documented the license in `README.md`.
+- **2026-12-26T12:36:00-03:00**: added repository-level `AGENTS.md` covering layout, build/package commands, non-English Windows Ninja UTF-8 gotchas, DSP/WASAPI/UI conventions, cache versioning, and verification steps.
+
 
 
 
