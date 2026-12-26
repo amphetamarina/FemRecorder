@@ -1,0 +1,123 @@
+#include "ui/strings.h"
+
+namespace fem::ui {
+
+namespace {
+
+constexpr UiStrings kEnglish = {
+    L"FemRecorder",
+    L"Recording",
+    L"+ Import file",
+    L"Press Record or import an audio file to inspect pitch, resonance, and vocal weight.",
+    L"Mark",
+    L"Settings",
+    L"Back",
+    L"Export",
+    L"2D Map",
+    L"Timeline",
+    L"Rename...",
+    L"Show in Explorer",
+    L"Delete",
+    L"No markers yet",
+    L"Clear all markers",
+    L"Analyzing voice metrics...",
+    L"Recording...",
+    L"Paused",
+
+    L"Waveform",
+    L"Pitch (F0)",
+    L"Resonance",
+    L"Vocal weight",
+    L"Dark",
+    L"Bright",
+    L"Heavy",
+    L"Light",
+    L"Clarity (HNR)",
+    L"Breathy",
+    L"Target",
+    L"Fit",
+
+    L"Recording",
+    L"Recording format",
+    L"Audio quality",
+    L"Recordings folder",
+    L"Change...",
+    L"Voice analysis targets",
+    L"Pitch target range (Hz)",
+    L"Resonance target (Dark to Bright)",
+    L"Vocal weight lightness target",
+    L"Feminine preset",
+    L"Androgynous preset",
+    L"Appearance",
+    L"App theme",
+    L"Use system setting",
+    L"Light",
+    L"Dark",
+    L"Language",
+    L"Standard (44.1 kHz)",
+    L"High (48 kHz)",
+    L"Best (48 kHz, 256 kbps)",
+};
+
+constexpr UiStrings kPortuguese = {
+    L"FemRecorder",
+    L"Gravando",
+    L"+ Importar arquivo",
+    L"Pressione Gravar ou importe um arquivo de \u00e1udio para ver pitch, resson\u00e2ncia e peso vocal.",
+    L"Marcar",
+    L"Configura\u00e7\u00f5es",
+    L"Voltar",
+    L"Exportar",
+    L"Mapa 2D",
+    L"Linha do tempo",
+    L"Renomear...",
+    L"Mostrar no Explorador",
+    L"Excluir",
+    L"Sem marcas ainda",
+    L"Limpar marcas",
+    L"Analisando m\u00e9tricas vocais...",
+    L"Gravando...",
+    L"Pausado",
+
+    L"Forma de onda",
+    L"Pitch (F0)",
+    L"Resson\u00e2ncia",
+    L"Peso vocal",
+    L"Escura",
+    L"Brilhante",
+    L"Pesado",
+    L"Leve",
+    L"Clareza (HNR)",
+    L"Soprosa",
+    L"Meta",
+    L"Ajustar",
+
+    L"Gravando",
+    L"Formato de grava\u00e7\u00e3o",
+    L"Qualidade de \u00e1udio",
+    L"Pasta de grava\u00e7\u00f5es",
+    L"Alterar...",
+    L"Metas de an\u00e1lise vocal",
+    L"Faixa alvo de pitch (Hz)",
+    L"Meta de resson\u00e2ncia (Escura a Brilhante)",
+    L"Meta de leveza do peso vocal",
+    L"Predefini\u00e7\u00e3o feminina",
+    L"Predefini\u00e7\u00e3o andr\u00f3gina",
+    L"Apar\u00eancia",
+    L"Tema do aplicativo",
+    L"Usar configura\u00e7\u00e3o do sistema",
+    L"Claro",
+    L"Escuro",
+    L"Idioma",
+    L"Padr\u00e3o (44,1 kHz)",
+    L"Alta (48 kHz)",
+    L"M\u00e1xima (48 kHz, 256 kbps)",
+};
+
+}  // namespace
+
+const UiStrings& getUiStrings(app::UiLanguage lang) {
+    return (lang == app::UiLanguage::Portuguese) ? kPortuguese : kEnglish;
+}
+
+}  // namespace fem::ui

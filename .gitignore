@@ -1,0 +1,21 @@
+# Build outputs
+build/
+out/
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+*.exe
+
+# IDE and local config
+.vs/
+.vscode/
+CMakeUserPresets.json
+*.user
+*.suo
+
+# Runtime caches
+*.femcache
