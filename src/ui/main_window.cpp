@@ -1,4 +1,5 @@
 #include "ui/main_window.h"
+#include "resource.h"
 
 #include <commdlg.h>
 #include <shellapi.h>
@@ -24,6 +25,8 @@ constexpr wchar_t kRenameClassName[] = L"FemRecorderRenameDlg";
 
 struct RenameDialogState {
     std::wstring value;
+    const wchar_t* okText = L"OK";
+    const wchar_t* cancelText = L"Cancel";
     bool accepted = false;
     bool done = false;
     HWND editHwnd = nullptr;
@@ -46,10 +49,10 @@ LRESULT CALLBACK renameDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             SendMessageW(st->editHwnd, EM_SETSEL, 0, -1);
 
             HWND okBtn = CreateWindowExW(
-                0, L"BUTTON", L"OK", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP,
+                0, L"BUTTON", st->okText, WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP,
                 164, 58, 76, 28, hwnd, reinterpret_cast<HMENU>(IDOK), cs->hInstance, nullptr);
             HWND cancelBtn = CreateWindowExW(
-                0, L"BUTTON", L"Cancel", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP,
+                0, L"BUTTON", st->cancelText, WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP,
                 248, 58, 76, 28, hwnd, reinterpret_cast<HMENU>(IDCANCEL), cs->hInstance, nullptr);
             SendMessageW(okBtn, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
             SendMessageW(cancelBtn, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
@@ -82,7 +85,13 @@ LRESULT CALLBACK renameDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(hwnd, msg, wp, lp);
 }
 
-bool showRenameDialog(HWND owner, HINSTANCE hInst, const wchar_t* caption, std::wstring& inOutName) {
+bool showRenameDialog(
+    HWND owner,
+    HINSTANCE hInst,
+    const wchar_t* caption,
+    const wchar_t* okText,
+    const wchar_t* cancelText,
+    std::wstring& inOutName) {
     static bool registered = false;
     if (!registered) {
         WNDCLASSW wc{};
@@ -97,6 +106,8 @@ bool showRenameDialog(HWND owner, HINSTANCE hInst, const wchar_t* caption, std::
 
     RenameDialogState st;
     st.value = inOutName;
+    st.okText = okText;
+    st.cancelText = cancelText;
 
     RECT ownerRc{};
     GetWindowRect(owner, &ownerRc);
@@ -155,7 +166,12 @@ bool MainWindow::create(HINSTANCE hInstance, int nCmdShow) {
     wc.lpfnWndProc = staticWndProc;
     wc.hInstance = hInstance;
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    wc.hIcon = static_cast<HICON>(LoadImageW(
+        hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
+    wc.hIconSm = static_cast<HICON>(LoadImageW(
+        hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
     wc.lpszClassName = kWindowClassName;
     RegisterClassExW(&wc);
 
@@ -443,17 +459,18 @@ void MainWindow::skipBack() {
 }
 
 void MainWindow::addMarkerAtCurrentPos() {
+    const auto& str = getUiStrings(settings_.language);
     if (audio_.isRecording()) {
         std::lock_guard<std::mutex> lock(liveMutex_);
         const double t = audio_.recordedDurationSec();
-        liveMarkers_.push_back({t, L"Marker " + std::to_wstring(liveMarkers_.size() + 1)});
+        liveMarkers_.push_back({t, std::wstring(str.markerPrefix) + std::to_wstring(liveMarkers_.size() + 1)});
         InvalidateRect(hwnd_, nullptr, FALSE);
         return;
     }
 
     if (selectedIndex_ < 0 || selectedIndex_ >= static_cast<int>(recordings_.size())) return;
     const double t = audio_.isPlaying() ? audio_.playbackTimeSec() : playheadSec_;
-    activeMarkers_.push_back({t, L"Marker " + std::to_wstring(activeMarkers_.size() + 1)});
+    activeMarkers_.push_back({t, std::wstring(str.markerPrefix) + std::to_wstring(activeMarkers_.size() + 1)});
     std::sort(activeMarkers_.begin(), activeMarkers_.end(), [](const app::Marker& a, const app::Marker& b) {
         return a.timeSec < b.timeSec;
     });
@@ -499,7 +516,8 @@ void MainWindow::showMicMenu(const D2D1_RECT_F& anchorDip) {
         AppendMenuW(menu, flags, 100 + i, captureDevices_[i].name.c_str());
     }
     if (captureDevices_.empty()) {
-        AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, L"No microphones detected");
+        const auto& str = getUiStrings(settings_.language);
+        AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, str.noMicsDetected);
     }
 
     const POINT pt = dipToScreen(anchorDip.left, anchorDip.top);
@@ -651,7 +669,7 @@ void MainWindow::doRenameRecording(int index) {
     if (index < 0 || index >= static_cast<int>(recordings_.size())) return;
     std::wstring name = recordings_[static_cast<size_t>(index)].title;
     const auto& str = getUiStrings(settings_.language);
-    if (showRenameDialog(hwnd_, hInstance_, str.rename, name)) {
+    if (showRenameDialog(hwnd_, hInstance_, str.rename, str.okBtn, str.cancelBtn, name)) {
         std::wstring newPath;
         std::string err;
         if (library_.renameRecording(recordings_[static_cast<size_t>(index)].filePath, name, newPath, &err)) {

@@ -323,8 +323,8 @@ void D2DRenderer::drawSidebar(const UiRenderState& state, const ThemePalette& pa
                 wchar_t badge[96];
                 const int resPct = static_cast<int>(std::lround(rec.summary.medianResonance * 100.0f));
                 const int lightPct = static_cast<int>(std::lround((1.0f - rec.summary.medianWeight) * 100.0f));
-                std::swprintf(badge, 96, L"%.0f Hz  \u00b7  Res %d%%  \u00b7  Light %d%%",
-                              rec.summary.medianPitchHz, resPct, lightPct);
+                std::swprintf(badge, 96, L"%.0f Hz  \u00b7  %s %d%%  \u00b7  %s %d%%",
+                              rec.summary.medianPitchHz, str.badgeResShort, resPct, str.badgeLightShort, lightPct);
                 brush_->SetColor(pal.pitchLine);
                 rt_->DrawText(badge, static_cast<UINT32>(wcslen(badge)),
                               fmtSmall_.Get(),
@@ -501,7 +501,7 @@ void D2DRenderer::drawInspectorBar(
         std::swprintf(buf, 64, L"%.0f Hz (%s)", pitchHz, note.c_str());
         pitchMain = buf;
         if (pitchSpreadSt > 0.1f) {
-            std::swprintf(buf, 64, L"Range %.1f st  \u00b7  %.0f-%.0f", pitchSpreadSt, targets.pitchMinHz, targets.pitchMaxHz);
+            std::swprintf(buf, 64, L"%s %.1f st  \u00b7  %.0f-%.0f", str.rangeLabel, pitchSpreadSt, targets.pitchMinHz, targets.pitchMaxHz);
         } else {
             std::swprintf(buf, 64, L"%s %.0f-%.0f Hz", str.targetZone, targets.pitchMinHz, targets.pitchMaxHz);
         }
@@ -515,7 +515,7 @@ void D2DRenderer::drawInspectorBar(
     if (hasValues) {
         const int pct = static_cast<int>(std::lround(resIdx * 100.0f));
         wchar_t buf[80];
-        const wchar_t* desc = (resIdx >= 0.60f) ? str.bright : ((resIdx <= 0.40f) ? str.dark : L"Balanced");
+        const wchar_t* desc = (resIdx >= 0.60f) ? str.bright : ((resIdx <= 0.40f) ? str.dark : str.balanced);
         std::swprintf(buf, 80, L"%d%% %s", pct, desc);
         resMain = buf;
         std::swprintf(buf, 80, L"F1 %.0f \u00b7 F2 %.0f \u00b7 F3 %.0f", f1, f2, f3);
@@ -529,7 +529,7 @@ void D2DRenderer::drawInspectorBar(
     if (hasValues) {
         const int lightPct = static_cast<int>(std::lround((1.0f - weight) * 100.0f));
         wchar_t buf[80];
-        const wchar_t* desc = (weight <= 0.42f) ? str.light : ((weight >= 0.62f) ? str.heavy : L"Medium");
+        const wchar_t* desc = (weight <= 0.42f) ? str.light : ((weight >= 0.62f) ? str.heavy : str.medium);
         std::swprintf(buf, 80, L"%d%% %s", lightPct, desc);
         weightMain = buf;
         std::swprintf(buf, 80, L"H1-H2 %+.1f dB \u00b7 %.1f dB/oct", h1h2, tilt);
@@ -544,7 +544,7 @@ void D2DRenderer::drawInspectorBar(
         wchar_t buf[64];
         std::swprintf(buf, 64, L"%.1f dB", hnr);
         hnrMain = buf;
-        hnrSub = (hnr < 6.0f) ? str.breathy : L"Clear phonation";
+        hnrSub = (hnr < 6.0f) ? str.breathy : str.clearPhonation;
         hnrOk = (hnr >= 7.0f);
     }
 
@@ -945,9 +945,8 @@ void D2DRenderer::draw2dVoiceMap(
     }
 
     // Legend note in top-right of chart
-    const wchar_t* legend = L"Target zone  \u00b7  Color = Pitch (violet = in target)  \u00b7  Red ring = Median";
     brush_->SetColor(pal.textMuted);
-    rt_->DrawText(legend, static_cast<UINT32>(wcslen(legend)), fmtSmallRight_.Get(),
+    rt_->DrawText(str.mapLegend, static_cast<UINT32>(wcslen(str.mapLegend)), fmtSmallRight_.Get(),
                   D2D1::RectF(left + 12.0f, top + 6.0f, right - 12.0f, top + 24.0f), brush_.Get());
 }
 
@@ -968,7 +967,7 @@ void D2DRenderer::drawTransportBar(const UiRenderState& state, const ThemePalett
         brush_->SetColor(pal.buttonHoverBg);
         rt_->FillRoundedRectangle(D2D1::RoundedRect(micRect, 6.0f, 6.0f), brush_.Get());
     }
-    const std::wstring micLabel = L"\U0001F3A4  " + (state.currentMicName.empty() ? L"Default microphone" : state.currentMicName) + L"  \u25be";
+    const std::wstring micLabel = L"\U0001F3A4  " + (state.currentMicName.empty() ? std::wstring(str.defaultMic) : state.currentMicName) + L"  \u25be";
     brush_->SetColor(pal.textPrimary);
     rt_->DrawText(micLabel.c_str(), static_cast<UINT32>(micLabel.size()), fmtBody_.Get(),
                   D2D1::RectF(micRect.left + 8.0f, micRect.top, micRect.right - 8.0f, micRect.bottom), brush_.Get());
@@ -1147,9 +1146,9 @@ void D2DRenderer::drawSettingsPage(const UiRenderState& state, const ThemePalett
         brush_->SetColor(pal.textPrimary);
         rt_->DrawText(str.recordingFormat, static_cast<UINT32>(wcslen(str.recordingFormat)), fmtBody_.Get(),
                       D2D1::RectF(r.left + 16.0f, r.top, r.right - 220.0f, r.bottom), brush_.Get());
-        const wchar_t* fmtName = L"WAV (16-bit PCM)";
-        if (s.recordingFormat == audio::AudioFileFormat::WavFloat32) fmtName = L"WAV (32-bit Float)";
-        else if (s.recordingFormat == audio::AudioFileFormat::M4aAac) fmtName = L"M4A (AAC)";
+        const wchar_t* fmtName = str.formatWav16;
+        if (s.recordingFormat == audio::AudioFileFormat::WavFloat32) fmtName = str.formatWav32;
+        else if (s.recordingFormat == audio::AudioFileFormat::M4aAac) fmtName = str.formatM4a;
         const D2D1_RECT_F btn = D2D1::RectF(r.right - 200.0f, r.top + 9.0f, r.right - 14.0f, r.bottom - 9.0f);
         drawRoundedButton(btn, fmtName, pal, state.hoveredKind == HitTargetKind::SettingFormat);
         addHit(HitTargetKind::SettingFormat, btn);
@@ -1276,11 +1275,11 @@ void D2DRenderer::drawSettingsPage(const UiRenderState& state, const ThemePalett
         brush_->SetColor(pal.textPrimary);
         rt_->DrawText(str.uiLanguage, static_cast<UINT32>(wcslen(str.uiLanguage)), fmtBody_.Get(),
                       D2D1::RectF(r.left + 16.0f, r.top, r.right - 220.0f, r.bottom), brush_.Get());
-        const D2D1_RECT_F bEn = D2D1::RectF(r.right - 200.0f, r.top + 10.0f, r.right - 110.0f, r.bottom - 10.0f);
-        const D2D1_RECT_F bPt = D2D1::RectF(r.right - 104.0f, r.top + 10.0f, r.right - 14.0f, r.bottom - 10.0f);
+        const D2D1_RECT_F bEn = D2D1::RectF(r.right - 252.0f, r.top + 10.0f, r.right - 156.0f, r.bottom - 10.0f);
+        const D2D1_RECT_F bPt = D2D1::RectF(r.right - 150.0f, r.top + 10.0f, r.right - 14.0f, r.bottom - 10.0f);
         drawRoundedButton(bEn, L"English", pal, state.hoveredKind == HitTargetKind::SettingLangEn,
                           s.language == app::UiLanguage::English);
-        drawRoundedButton(bPt, L"Portugu\u00eas", pal, state.hoveredKind == HitTargetKind::SettingLangPt,
+        drawRoundedButton(bPt, L"Portugu\u00eas (BR)", pal, state.hoveredKind == HitTargetKind::SettingLangPt,
                           s.language == app::UiLanguage::Portuguese);
         addHit(HitTargetKind::SettingLangEn, bEn);
         addHit(HitTargetKind::SettingLangPt, bPt);

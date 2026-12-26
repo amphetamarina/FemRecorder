@@ -1,5 +1,6 @@
-# Build outputs
+# Build and release outputs
 build/
+dist/
 out/
 *.obj
 *.o

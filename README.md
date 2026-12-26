@@ -1,5 +1,9 @@
 # FemRecorder
 
+<p align="center">
+  <img src="resources/femrecorder.png" alt="FemRecorder pink microphone icon" width="128" />
+</p>
+
 Native Windows 11 C++20 voice recorder modeled after Windows 11 Sound Recorder, built for voice feminization practice. It replaces the basic amplitude-only waveform with synchronized pitch, resonance, and vocal weight tracks in real time and during playback.
 
 ## Features
@@ -28,13 +32,20 @@ Native Windows 11 C++20 voice recorder modeled after Windows 11 Sound Recorder, 
 - `Mouse wheel` on timeline: Zoom in or out around the cursor (`Shift + Wheel` to pan).
 - `Esc`: Close Settings.
 
-## Build and test
+## Build, test, and package
 
-Requires Visual Studio 2022 Build Tools (Desktop development with C++ and Windows 11 SDK), CMake, and Ninja.
+Requires Visual Studio 2022 Build Tools (Desktop development with C++ and Windows 11 SDK), CMake, and Ninja. Installing [Inno Setup 6](https://jrsoftware.org/isinfo.php) enables local `.exe` installer builds.
 
 ```powershell
 # Configure, build Release, and run all unit tests:
 .\build.ps1 -Test
+
+# Build Release, run tests, and package Setup-x64.exe + Portable-x64.zip under dist\:
+.\build.ps1 -Test -Package -Version 0.1.0
 ```
 
-The executable is written to `build\FemRecorder.exe`. `build.ps1` automatically sets `chcp 65001` so MSVC `/showIncludes` matches Ninja's UTF-8 dependency tracking on non-English Windows locales.
+The standalone executable (statically linked MSVC runtime, embedded pink microphone icon, and Windows 11 manifest) is written to `build\FemRecorder.exe`. `build.ps1` automatically sets `chcp 65001` so MSVC `/showIncludes` matches Ninja's UTF-8 dependency tracking on non-English Windows locales.
+
+## Releases
+
+Pushing a tag matching `v*` (for example, `v0.1.0`) triggers `.github/workflows/release.yml` on GitHub Actions (`windows-latest`) to build `FemRecorder.exe`, run unit tests, compile the bilingual (EN + PT-BR) Inno Setup installer, package a portable ZIP, compute `SHA256SUMS.txt`, and publish a GitHub Release automatically.

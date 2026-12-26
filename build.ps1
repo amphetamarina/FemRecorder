@@ -1,7 +1,9 @@
 param(
     [string]$Config = "Release",
     [switch]$Clean,
-    [switch]$Test
+    [switch]$Test,
+    [switch]$Package,
+    [string]$Version = "0.1.0"
 )
 
 $ErrorActionPreference = "Stop"
@@ -51,4 +53,25 @@ if ($Test) {
 cmd.exe /c ($steps -join " && ")
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
+}
+
+if ($Package) {
+    $distDir = Join-Path $root "dist"
+    New-Item -ItemType Directory -Path $distDir -Force | Out-Null
+
+    $zipPath = Join-Path $distDir "FemRecorder-$Version-Portable-x64.zip"
+    Compress-Archive -Path (Join-Path $buildDir "FemRecorder.exe"), (Join-Path $root "README.md") -DestinationPath $zipPath -Force
+    Write-Output "Created portable archive: $zipPath"
+
+    $isccCandidates = @(
+        "C:\Program Files (x86)\Inno Setup 6\ISCC.exe",
+        "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+    )
+    $iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($iscc) {
+        & $iscc "/DMyAppVersion=$Version" (Join-Path $root "installer\FemRecorder.iss")
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    } else {
+        Write-Warning "Inno Setup 6 (ISCC.exe) not found; skipped installer build. Install JRSoftware.InnoSetup to build Setup-x64.exe."
+    }
 }

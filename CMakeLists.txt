@@ -1,9 +1,15 @@
 cmake_minimum_required(VERSION 3.24)
+cmake_policy(SET CMP0091 NEW)
 project(FemRecorder VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Link MSVC C++ runtime statically in Release so FemRecorder.exe is a standalone single binary
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 # Core DSP library (platform-independent C++20, testable offline)
 add_library(fem_dsp STATIC
@@ -56,7 +62,9 @@ if(WIN32)
         src/ui/strings.cpp
         src/ui/d2d_renderer.cpp
         src/ui/main_window.cpp
+        resources/femrecorder.rc
     )
+    target_include_directories(FemRecorder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/resources)
     target_link_libraries(FemRecorder PRIVATE
         fem_core
         d2d1
@@ -69,6 +77,8 @@ if(WIN32)
     )
     if(MSVC)
         target_compile_options(FemRecorder PRIVATE /W4 /utf-8 /EHsc)
+        # Manifest is already embedded via resources/femrecorder.rc
+        target_link_options(FemRecorder PRIVATE /MANIFEST:NO)
     endif()
 endif()
 
